@@ -1,0 +1,57 @@
+name: gantry_bridge
+description: "App for connecting to Gantry applications."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.2
+  flutter_libserialport: ^0.6.0
+  universal_ble: ^1.2.0
+  uuid: ^4.5.1
+  intl: ^0.20.2
+  stow_client:
+    path: packages/stow_client
+  stow_client_uart:
+    path: packages/stow_client_uart
+  stow_client_ble:
+    path: packages/stow_client_ble
+  icons_launcher: ^3.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  # [Theme colors](https://www.realtimecolors.com/?colors=0d0a0a-fbf8f8-ba505a-e28992-e7505f&fonts=Inter-Inter)
+
+icons_launcher:
+  image_path: "assets/logo.png"
+  platforms:
+    android:
+      enable: true
+      image_path: "assets/logo_rectangle.png"
+      adaptive_background_image: "assets/logo_background.png"
+      adaptive_foreground_image: "assets/logo_foreground.png"
+      adaptive_round_image: "assets/logo.png"
+      adaptive_monochrome_image: "assets/logo_monochrome.png"
+    ios:
+      enable: false
+      image_path: "assets/logo_rectangle.png"
+    macos:
+      enable: false
+      image_path: "assets/logo_rectangle.png"
+    windows:
+      enable: false
+      image_path: "assets/logo.png"
+    linux:
+      enable: true
+      image_path: "assets/logo.png"

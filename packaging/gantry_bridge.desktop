@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Gantry Bridge
+Comment=Device communication via serial and BLE
+Exec=gantry_bridge
+Icon=gantry_bridge
+Type=Application
+Categories=Utility;

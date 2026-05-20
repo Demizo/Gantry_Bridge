@@ -1,0 +1,20 @@
+name: stow_client_ble
+description: COBS-framed BLE transport for stow_client over the Nordic UART service.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.5
+  flutter: ">=3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  stow_client:
+    path: ../stow_client
+  universal_ble: ^1.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

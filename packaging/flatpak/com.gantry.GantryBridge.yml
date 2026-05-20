@@ -1,0 +1,74 @@
+app-id: com.gantry.GantryBridge
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: gantry_bridge
+
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=all
+  - --system-talk-name=org.bluez
+
+modules:
+  - name: libserialport
+    buildsystem: autotools
+    sources:
+      - type: archive
+        url: https://sigrok.org/download/source/libserialport/libserialport-0.1.2.tar.gz
+        sha256: 5deb92b5ca72c0347b07b786848350deca2dcfd975ce613b8e0e1d947a4b4ca9
+
+  - name: gantry_bridge
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/bin /app/lib/gantry_bridge/lib
+      - install -Dm755 gantry_bridge /app/lib/gantry_bridge/gantry_bridge
+      - cp -r lib/. /app/lib/gantry_bridge/lib/
+      # the bundled libserialport.so is linked against the Nix build's glibc,
+      # newer than the flatpak runtime's; drop it so the linker falls through
+      # to the libserialport module built above against the runtime's glibc
+      - rm -f /app/lib/gantry_bridge/lib/libserialport.so*
+      - cp -r data /app/lib/gantry_bridge/data
+      # NixOS builds embed a /nix/store/... ELF interpreter that doesn't
+      # exist in the flatpak sandbox; patch PT_INTERP in place with Python
+      - |
+        python3 - /app/lib/gantry_bridge/gantry_bridge << 'PYEOF'
+        import struct, os, sys
+        data = bytearray(open(sys.argv[1], 'rb').read())
+        assert data[:4] == b'\x7fELF' and data[4] == 2, 'not ELF64'
+        phoff, _, _, _, phentsz, phnum = struct.unpack_from('<QQIHHH', data, 32)
+        ld = next((c for c in [
+            '/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2',
+            '/lib64/ld-linux-x86-64.so.2',
+        ] if os.path.exists(c)), None)
+        assert ld, 'ld-linux-x86-64.so.2 not found'
+        for i in range(phnum):
+            base = phoff + i * phentsz
+            if struct.unpack_from('<I', data, base)[0] == 3:  # PT_INTERP
+                poff = struct.unpack_from('<Q', data, base + 8)[0]
+                pfsz = struct.unpack_from('<Q', data, base + 32)[0]
+                nb = ld.encode() + b'\x00'
+                assert len(nb) <= pfsz, f'new interp too long ({len(nb)} > {pfsz})'
+                data[poff:poff + pfsz] = nb + bytes(pfsz - len(nb))
+                struct.pack_into('<QQ', data, base + 32, len(nb), len(nb))
+                open(sys.argv[1], 'wb').write(bytes(data))
+                print('patched PT_INTERP ->', ld)
+                break
+        PYEOF
+      - install -Dm755 launcher /app/bin/gantry_bridge
+      - install -Dm644 gantry_bridge.desktop /app/share/applications/com.gantry.GantryBridge.desktop
+      - sed -i 's/^Icon=.*/Icon=com.gantry.GantryBridge/' /app/share/applications/com.gantry.GantryBridge.desktop
+      - install -Dm644 logo_small.png /app/share/icons/hicolor/256x256/apps/com.gantry.GantryBridge.png
+    sources:
+      - type: dir
+        path: ../../build/linux/x64/release/bundle
+      - type: file
+        path: ../gantry_bridge.desktop
+      - type: file
+        path: ../../assets/logo_small.png
+      - type: script
+        dest-filename: launcher
+        commands:
+          - export LD_LIBRARY_PATH="/app/lib/gantry_bridge/lib:/app/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          - exec /app/lib/gantry_bridge/gantry_bridge "$@"
