@@ -35,7 +35,7 @@ nix develop
 
 > Alternatively, with `direnv` installed, run `direnv allow` to automatically enabled the environment when entering the project folder.
 
-Run the application with `flutter run`.
+Run the application with `flutter run`, or build it for your platform (e.g. `flutter build apk`).
 
 ## Packaging
 
