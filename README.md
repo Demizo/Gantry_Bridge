@@ -1,3 +1,6 @@
+<p align="center">
+<img width="200" src="https://github.com/Demizo/Gantry_Bridge/blob/main/assets/logo.png" alt="Gantry Logo">
+</p>
 <h1 align="center">Gantry Bridge</h1>
 
 Gantry Bridge is an example cross-platform app for interfacing with [Gantry](https://demizo.github.io/Gantry/) applications. The `packages` directory contains reusable Dart packages for interacting with the Stow.
